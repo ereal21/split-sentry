@@ -24,6 +24,26 @@ async function* lines(path) {
   try { yield* reader; }
   finally { reader.close(); stream.destroy(); source.destroy(); }
 }
+// JSON.parse keeps the last value when names repeat. On grammar-validated JSON,
+// every top-level ':' outside a string denotes exactly one field occurrence;
+// the parsed object has one entry for each *decoded*, distinct field name.
+// Comparing the two counts catches even escaped-equivalent names without
+// retaining a second set of names or leaking data in diagnostics.
+function hasDuplicateMembers(line, distinctNames) {
+  let depth = 0, quoted = false, fields = 0;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quoted) {
+      if (c === '\\') i++; // escaped code unit can't end this string
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === '{' || c === '[') depth++;
+    else if (c === '}' || c === ']') depth--;
+    else if (c === ':' && depth === 1 && ++fields > distinctNames) return true;
+  }
+  return false;
+}
+
 async function* jsonRows(path, side, columns) {
   let n = 0;
   for await (let line of lines(path)) {
@@ -33,8 +53,10 @@ async function* jsonRows(path, side, columns) {
     let obj;
     try { obj = JSON.parse(line); } catch { throw bad(side, n, 'invalid JSON object'); }
     if (!obj || Array.isArray(obj) || typeof obj !== 'object') throw bad(side, n, 'expected a JSON object');
+    const entries = Object.entries(obj);
+    if (hasDuplicateMembers(line, entries.length)) throw bad(side, n, 'duplicate JSON field name');
     const row = new Map();
-    for (const [k,v] of Object.entries(obj)) {
+    for (const [k,v] of entries) {
       if (!k || !k.trim()) throw bad(side,n,'blank field name');
       columns.add(k); row.set(k,scalar(v,side,n));
     }

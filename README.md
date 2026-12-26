@@ -26,10 +26,10 @@ Labels: 1 shared keys with mixed labels; distribution distance (TV): 0.4667
 
 ### Optional: install the standalone CLI
 
-Download `split-sentry-0.1.0.tgz` from the [v0.1.0 release](https://github.com/ereal21/split-sentry/releases/tag/v0.1.0) and run in its directory:
+Download `split-sentry-0.2.0.tgz` from the [v0.2.0 release](https://github.com/ereal21/split-sentry/releases/tag/v0.2.0) and run in its directory:
 
 ```sh
-npm install --global ./split-sentry-0.1.0.tgz
+npm install --global ./split-sentry-0.2.0.tgz
 split-sentry --help
 ```
 
@@ -74,7 +74,7 @@ node bin/split-sentry.js train.csv test.csv --key subject --format json --fail-o
 - Choose a key according to your intended evaluation. If you're testing on previously unseen speakers, use speaker ID. A common color or label alone is usually a poor key. Keys must be distinct from the label.
 - Values are case-sensitive; surrounding spaces are preserved, not silently trimmed. Null, absent and whitespace-only cells are missing. Literal `NA` is ordinary text. No automatic fuzzy matching or identity inference.
 - Read UTF-8 files. Quoted CSV/TSV fields may contain delimiters, newlines and doubled quotes. Physical CRLF/CR line boundaries are normalized to LF inside multiline fields. Blank physical lines outside records are ignored.
-- JSONL must contain flat objects with scalar values. Numeric and boolean values are converted to text so JSON integer `1` matches CSV `1`, but not CSV `001`. Use strings for IDs, long numbers and exact decimals. Standard JSON parsing keeps the last value of a duplicate property name. Empty JSONL cannot supply the required schema.
+- JSONL must contain flat objects with scalar values. Numeric and boolean values are converted to text so JSON integer `1` matches CSV `1`, but not CSV `001`. Use strings for IDs, long numbers and exact decimals. Each decoded field name must appear only once per object: for example, `{"id":"A","id":"B"}` is ambiguous and exits **2** instead of silently auditing only B. Escaped-equivalent names count as duplicates. Fix such rows at the source, rather than assuming either value is correct. Empty JSONL cannot supply the required schema.
 - Data stays on the machine. Reports include column names, aggregate counts and optionally record positions; raw keys and complete rows are never printed. Label values appear only with `--show-labels`. Review report metadata before sharing.
 - Inputs are streamed. Distinct keys, their first positions, observed labels and column counts remain **in memory**. High-cardinality data can exceed available RAM. This version does not detect near-duplicates, time-series lookahead or features derived from targets. Absence of exact overlap does not prove a leak-free split.
 
