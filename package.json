@@ -1,0 +1,32 @@
+{
+  "name": "split-sentry",
+  "version": "0.1.0",
+  "description": "Offline train/test leakage audit for flat CSV, TSV and JSONL datasets",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "split-sentry": "bin/split-sentry.js"
+  },
+  "exports": "./src/audit.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "test"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ereal21/split-sentry.git"
+  }
+}
